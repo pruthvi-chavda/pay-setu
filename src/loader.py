@@ -11,17 +11,14 @@ def parse_policies_file(file_path: Path) -> ParserSchema:
         raise ValueError(f"Invalid content (must start with '---'): {file_path.name}")
 
     parts = raw.split("---", 2)
-
     if len(parts) != 3:
         raise ValueError(f"Invalid YAML: {file_path.name}")
 
     _, yaml_body, main_body = parts
-    if not main_body.strip():
-        raise ValueError(f"Empty policy body in {file_path.name}")
 
     yaml_parsed = yaml.safe_load(yaml_body)
     if not isinstance(yaml_parsed, dict):
-        raise ValueError(f"no yaml data found {file_path.name}")
+        raise ValueError(f"No YAML data found in {file_path.name}")
 
     policy_id = yaml_parsed.get("id")
     if not isinstance(policy_id, str) or not policy_id.strip():
@@ -39,17 +36,32 @@ def parse_policies_file(file_path: Path) -> ParserSchema:
     policy_category = policy_category.strip()
 
     last_updated = yaml_parsed.get("last_updated")
+    if isinstance(last_updated, str):
+        try:
+            last_updated = date.fromisoformat(last_updated.strip())
+        except ValueError as exc:
+            raise ValueError(f"Invalid ISO date in {file_path.name}") from exc
+        
     if not isinstance(last_updated, date) or isinstance(last_updated, datetime):
-        raise ValueError(f"Invalid or missing last updated date in {file_path.name}")
+        raise ValueError(f"Invalid or missing last_updated date in {file_path.name}")
+
+    main_body = main_body.strip()
+    lines = main_body.splitlines()
+    if lines and lines[0].lstrip().startswith("# "):
+        first_heading = lines[0].lstrip()[2:].strip()
+        if first_heading.lower() == policy_title.lower():
+            main_body = "\n".join(lines[1:]).strip()
+
+    if not main_body:
+        raise ValueError(f"Empty policy body in {file_path.name}")
 
     return ParserSchema(
         policy_id=policy_id,
         policy_title=policy_title,
         policy_category=policy_category,
         last_updated=last_updated,
-        content=raw,
+        content=main_body,
     )
-
 
 def load_policies(path: Path) -> tuple[set[str], list[ParserSchema]]:
     seen_ids = set()
@@ -83,6 +95,4 @@ def load_policies(path: Path) -> tuple[set[str], list[ParserSchema]]:
 if __name__ == "__main__":
     valid_ids, policies = load_policies(POLICIES_DIR)
     assert len(valid_ids) == len(policies) == 36
-    print(
-        f"Loaded {len(policies)} policies | First: {policies[0].policy_id} ({policies[0].last_updated})"
-    )
+    print(f"Loaded {len(policies)} policies | First: {policies[0].policy_id} ({policies[0].last_updated})")
