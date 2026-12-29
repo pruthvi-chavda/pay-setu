@@ -1,0 +1,5 @@
+openai 
+PyYAML
+fastapi
+pydantic 
+python-dotenv
