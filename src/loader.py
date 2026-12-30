@@ -3,6 +3,8 @@ from pathlib import Path
 from src.config import POLICIES_DIR
 from src.schemas import ParserSchema
 from datetime import date, datetime
+import re
+
 
 def parse_policies_file(file_path: Path) -> ParserSchema:
     raw = file_path.read_text(encoding="utf-8").strip()
@@ -41,18 +43,33 @@ def parse_policies_file(file_path: Path) -> ParserSchema:
             last_updated = date.fromisoformat(last_updated.strip())
         except ValueError as exc:
             raise ValueError(f"Invalid ISO date in {file_path.name}") from exc
-        
+
     if not isinstance(last_updated, date) or isinstance(last_updated, datetime):
         raise ValueError(f"Invalid or missing last_updated date in {file_path.name}")
 
-    main_body = main_body.strip()
-    lines = main_body.splitlines()
-    if lines and lines[0].lstrip().startswith("# "):
-        first_heading = lines[0].lstrip()[2:].strip()
-        if first_heading.lower() == policy_title.lower():
-            main_body = "\n".join(lines[1:]).strip()
+    def compact_markdown(text: str, policy_title: str) -> str:
+        text = text.replace("\r\n", "\n").strip()
+        lines = text.splitlines()
 
-    if not main_body:
+        if lines and lines[0].lstrip().startswith("# "):
+            h1 = lines[0].lstrip()[2:].strip().lower()
+            if policy_title.lower() in h1:
+                lines = lines[1:]
+
+        cleaned = []
+        for line in lines:
+            line = line.rstrip()
+            if line.lstrip().startswith("|"):
+                line = re.sub(r"[ \t]*\|[ \t]*", "|", line)
+                line = re.sub(r"-{4,}", "---", line)
+            line = re.sub(r"\*\*(.+?)\*\*", r"\1", line)
+            cleaned.append(line)
+
+        return re.sub(r"\n{3,}", "\n\n", "\n".join(cleaned)).strip()
+
+    cleaned_main_body = compact_markdown(text=main_body, policy_title=policy_title)
+
+    if not cleaned_main_body:
         raise ValueError(f"Empty policy body in {file_path.name}")
 
     return ParserSchema(
@@ -60,8 +77,9 @@ def parse_policies_file(file_path: Path) -> ParserSchema:
         policy_title=policy_title,
         policy_category=policy_category,
         last_updated=last_updated,
-        content=main_body,
+        content=cleaned_main_body,
     )
+
 
 def load_policies(path: Path) -> tuple[set[str], list[ParserSchema]]:
     seen_ids = set()
@@ -95,4 +113,6 @@ def load_policies(path: Path) -> tuple[set[str], list[ParserSchema]]:
 if __name__ == "__main__":
     valid_ids, policies = load_policies(POLICIES_DIR)
     assert len(valid_ids) == len(policies) == 36
-    print(f"Loaded {len(policies)} policies | First: {policies[0].policy_id} ({policies[0].last_updated})")
+    print(
+        f"Loaded {len(policies)} policies | First: {policies[0].policy_id} ({policies[0].last_updated})"
+    )
