@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 POLICIES_DIR = BASE_DIR / "policies"
 EVAL_DIR = BASE_DIR / "eval"
+INDEX_FILE =BASE_DIR / "frontend" / "index.html"
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_PRIMARY_MODEL = os.getenv("GROQ_PRIMARY_MODEL", "openai/gpt-oss-120b")

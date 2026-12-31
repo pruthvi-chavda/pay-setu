@@ -14,3 +14,6 @@ class ResponseSchema(BaseModel):
     answered: bool = Field(description="True if covered by active policies; False otherwise.")
     source_ids: list[str] = Field(description="Active policy IDs used, or [] if answered is False.")
     answer: str = Field(description="1-3 concise sentences in the user's language/script.")
+
+class UserQuery(BaseModel):
+    query: str = Field(max_length=500)
