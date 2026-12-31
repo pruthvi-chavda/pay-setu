@@ -2,7 +2,7 @@
 
 A prompt-cached, policy-grounded UPI helpdesk assistant built with **FastAPI**, **Groq** (`openai/gpt-oss-120b` with automatic failover to `openai/gpt-oss-20b`), deterministic citation guardrails, LangSmith tracing, and live INR/USD cost telemetry.
 
-> **Live Demo:** `https://paysetu-helpdesk.onrender.com/` *(Render free-tier instance sleeps after 15 minutes of inactivity; the first cold request takes ~50s to wake up.)*
+> **Live Demo:** [https://paysetu-helpdesk.onrender.com/](https://paysetu-helpdesk.onrender.com/) *(Render free-tier instance sleeps after 15 minutes of inactivity; the first cold request takes ~50s to wake up.)*
 
 ---
 
