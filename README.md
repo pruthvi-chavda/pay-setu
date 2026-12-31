@@ -131,7 +131,7 @@ pay-setu/
 │   └── llm_client.py           # Groq client, prompt assembly, cooldowns & failover
 ├── eval/
 │   ├── paysetu_user_queries.csv
-├── ├── payssety_eval_questions.csv # use for result.csv evaluation
+|   ├── paysetu_eval_questions.csv # Used for evaluating result.csv
 │   ├── run_eval.py             # Resumable 25-query eval script with adaptive pacing
 │   └── results.csv             # Full 25-query benchmark output
 ├── tests/
@@ -147,7 +147,7 @@ pay-setu/
 ### 1. Local Setup
 
 ```bash
-git clone REPLACE_WITH_YOUR_GITHUB_REPO_URL
+git clone https://github.com/pruthvi-chavda/pay-setu.git
 cd pay-setu
 python -m venv venv
 # Windows: venv\Scripts\activate | macOS/Linux: source venv/bin/activate
