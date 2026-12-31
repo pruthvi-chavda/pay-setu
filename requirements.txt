@@ -3,3 +3,7 @@ PyYAML
 fastapi
 pydantic 
 python-dotenv
+tiktoken
+langsmith
+uvicorn
+pytest
