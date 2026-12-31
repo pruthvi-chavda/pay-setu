@@ -48,10 +48,10 @@ client = wrap_openai(
     )
 )
 class CooldownError(Exception):
-    def __init__(self, message, retry_after):
+    def __init__(self, message: str, retry_after: int | None = None):
         self.retry_after = retry_after
         super().__init__(message)
-
+        
 MODEL_COOLDOWN_UNTIL = {}
 def get_cooldown(model_name: str) -> float:
     remaining = (
@@ -169,8 +169,7 @@ def generate_answer(user_query: str) -> dict:
             ) from last_err
     
     raise CooldownError(
-        status_code=502,
-        detail="All Groq models failed to generate an answer.",
+        "All Groq models failed to generate an answer.",
     ) from last_err
 
 if __name__ == "__main__":
